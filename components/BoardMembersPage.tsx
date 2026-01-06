@@ -3,6 +3,7 @@ import { Role, Profile } from '../types';
 import { Linkedin, Instagram, X as XIcon, ArrowUpRight, Trophy, Users, Shield, GraduationCap, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FloatingDock } from './FloatingDock';
+import Footer from './Footer';
 
 interface Props {
   profiles: Profile[];
@@ -247,16 +248,24 @@ const BoardMembersPage: React.FC<Props> = ({ profiles, config }) => {
   const advisory = coreProfiles.find(p => p.position === 'Advisory');
   const coChairs = coreProfiles.filter(p => p.position === 'Co-Chair');
   const generalSecretaries = coreProfiles.filter(p => p.position === 'General Secretary');
+  
+  // Get any remaining board members with other positions
+  const otherBoardMembers = coreProfiles.filter(p => 
+    p.position !== 'Chair Person' && 
+    p.position !== 'Advisory' && 
+    p.position !== 'Co-Chair' && 
+    p.position !== 'General Secretary'
+  );
 
   const dockItems = [
     {
-      title: 'Core',
+      title: 'Board',
       icon: <Shield size={20} />,
       onClick: () => setActiveTab(Role.BOARD),
       active: activeTab === Role.BOARD
     },
     {
-      title: 'Leads',
+      title: 'Core',
       icon: <Sparkles size={20} />,
       onClick: () => setActiveTab(Role.LEAD),
       active: activeTab === Role.LEAD
@@ -414,38 +423,58 @@ const BoardMembersPage: React.FC<Props> = ({ profiles, config }) => {
                     ))}
                   </motion.div>
                 )}
+
+                {otherBoardMembers.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 50 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ delay: 0.4 }}
+                    className="flex justify-center"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12 place-items-center">
+                      {otherBoardMembers.map((profile, idx) => (
+                        <ProfileCard key={profile.id} profile={profile} onClick={() => setSelectedProfile(profile)} index={idx} delay={0.1} />
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
               </div>
             )}
 
             {activeTab === Role.LEAD && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12">
-                {leadProfiles.length > 0 ? leadProfiles.map((profile, idx) => (
-                  <ProfileCard key={profile.id} profile={profile} onClick={() => setSelectedProfile(profile)} index={idx} />
-                )) : (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="col-span-full text-center py-32 bg-white/5 rounded-[48px] border border-white/10"
-                  >
-                    <p className="text-slate-500 text-xl font-black uppercase tracking-widest italic">Recruiting Elite Leads</p>
-                  </motion.div>
-                )}
+              <div className="flex justify-center">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12 place-items-center">
+                  {leadProfiles.length > 0 ? leadProfiles.map((profile, idx) => (
+                    <ProfileCard key={profile.id} profile={profile} onClick={() => setSelectedProfile(profile)} index={idx} />
+                  )) : (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="col-span-full text-center py-32 bg-white/5 rounded-[48px] border border-white/10"
+                    >
+                      <p className="text-slate-500 text-xl font-black uppercase tracking-widest italic">Recruiting Elite Leads</p>
+                    </motion.div>
+                  )}
+                </div>
               </div>
             )}
 
             {activeTab === Role.ALUMNI && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12">
-                {alumniProfiles.length > 0 ? alumniProfiles.map((profile, idx) => (
-                  <ProfileCard key={profile.id} profile={profile} onClick={() => setSelectedProfile(profile)} index={idx} />
-                )) : (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="col-span-full text-center py-32 bg-white/5 rounded-[48px] border border-white/10"
-                  >
-                    <p className="text-slate-500 text-xl font-black uppercase tracking-widest italic">Building a Legacy</p>
-                  </motion.div>
-                )}
+              <div className="flex justify-center">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12 place-items-center">
+                  {alumniProfiles.length > 0 ? alumniProfiles.map((profile, idx) => (
+                    <ProfileCard key={profile.id} profile={profile} onClick={() => setSelectedProfile(profile)} index={idx} />
+                  )) : (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="col-span-full text-center py-32 bg-white/5 rounded-[48px] border border-white/10"
+                    >
+                      <p className="text-slate-500 text-xl font-black uppercase tracking-widest italic">Building a Legacy</p>
+                    </motion.div>
+                  )}
+                </div>
               </div>
             )}
           </motion.div>
@@ -523,6 +552,9 @@ const BoardMembersPage: React.FC<Props> = ({ profiles, config }) => {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Footer */}
+      <Footer config={config} />
     </div>
   );
 };

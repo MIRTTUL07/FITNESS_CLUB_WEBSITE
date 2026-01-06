@@ -332,7 +332,7 @@ const AdminDashboard: React.FC<Props> = ({
             {activeTab === 'content' && <ContentTab siteConfig={siteConfig} setSiteConfig={setSiteConfig} />}
             {activeTab === 'core' && <CoreUnitsTab siteConfig={siteConfig} setSiteConfig={setSiteConfig} />}
             {activeTab === 'announcements' && <AnnouncementsTab siteConfig={siteConfig} setSiteConfig={setSiteConfig} />}
-            {activeTab === 'testimonials' && <TestimonialsTab />}
+            {activeTab === 'testimonials' && <TestimonialsTab siteConfig={siteConfig} setSiteConfig={setSiteConfig} />}
             {activeTab === 'faq' && <FAQTab />}
             {activeTab === 'scanner' && <TerminalTab profiles={profiles} />}
             {activeTab === 'hall' && <ArchivesTab hallOfFame={hallOfFame} setHallOfFame={setHallOfFame} />}

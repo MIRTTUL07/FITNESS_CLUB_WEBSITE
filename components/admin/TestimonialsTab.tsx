@@ -14,7 +14,12 @@ interface Testimonial {
 const DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400';
 
-const TestimonialsTab: React.FC = () => {
+interface TestimonialsTabProps {
+  siteConfig: Record<string, string>;
+  setSiteConfig: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+}
+
+const TestimonialsTab: React.FC<TestimonialsTabProps> = ({ siteConfig, setSiteConfig }) => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [title, setTitle] = useState('What Our Members Say');
   const [subtitle, setSubtitle] = useState('Real experiences from our vibrant community');
@@ -23,8 +28,30 @@ const TestimonialsTab: React.FC = () => {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchTestimonials();
-  }, []);
+    if (siteConfig && Object.keys(siteConfig).length > 0) {
+      initializeFromConfig(siteConfig);
+    } else {
+      fetchTestimonials();
+    }
+  }, [siteConfig]);
+
+  /* ---------------- FETCH / INIT FROM CONFIG ---------------- */
+  const initializeFromConfig = (config: Record<string, string>) => {
+    setTitle(config.testimonials_title ?? 'What Our Members Say');
+    setSubtitle(config.testimonials_subtitle ?? 'Real experiences from our vibrant community');
+    if (config.testimonials_list) {
+      try {
+        const parsed = typeof config.testimonials_list === 'string' ? JSON.parse(config.testimonials_list) : config.testimonials_list;
+        setTestimonials(Array.isArray(parsed) ? parsed : []);
+      } catch (err) {
+        console.error('JSON parse error:', err);
+        setTestimonials([]);
+      }
+    } else {
+      setTestimonials([]);
+    }
+    setLoading(false);
+  };
 
   /* ---------------- FETCH ---------------- */
   const fetchTestimonials = async () => {
@@ -78,6 +105,13 @@ const TestimonialsTab: React.FC = () => {
   /* ---------------- SAVE ---------------- */
   const handleSave = async () => {
     setSaving(true);
+
+    // Update parent config immediately for real-time sync
+    const newConfig = { ...siteConfig };
+    newConfig.testimonials_title = title;
+    newConfig.testimonials_subtitle = subtitle;
+    newConfig.testimonials_list = JSON.stringify(testimonials);
+    setSiteConfig(newConfig);
 
     const updates = [
       { key: 'testimonials_title', value: title },

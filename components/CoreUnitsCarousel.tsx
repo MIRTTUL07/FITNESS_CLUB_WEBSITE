@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Circle, User, Zap, Crown, Shield, Users } from 'lucide-react';
+import { Profile, Role } from '../types';
 
 interface CoreUnit {
   id: string;
@@ -19,61 +20,48 @@ interface CoreTeamMember {
   position: string;
   photo: string;
   icon: any;
+  role?: string;
+  tenure?: string;
+  bio?: string;
 }
 
-// Core Team Leadership Data
-const CORE_TEAM: CoreTeamMember[] = [
-  {
-    id: 'chair',
-    name: 'Vishnu Paandian',
-    position: 'Chair Person',
-    photo: '/core/vishnu.jpg',
-    icon: Crown
-  },
-  {
-    id: 'advisory',
-    name: 'Mithun HS',
-    position: 'Advisory',
-    photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400',
-    icon: Shield
-  },
-  {
-    id: 'cochair1',
-    name: 'Shrri Dharshan',
-    position: 'Co-Chair',
-    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
-    icon: Users
-  },
-  {
-    id: 'cochair2',
-    name: 'Jivesh',
-    position: 'Co-Chair',
-    photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400',
-    icon: Users
-  },
-  {
-    id: 'gensec1',
-    name: 'Vijay Shakthi',
-    position: 'General Secretary',
-    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400',
-    icon: User
-  },
-  {
-    id: 'gensec2',
-    name: 'Vaanmathi',
-    position: 'General Secretary',
-    photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400',
-    icon: User
-  }
-];
+// Map position to icon - used when building from profiles
+const positionIconMap: Record<string, any> = {
+  'Chair Person': Crown,
+  'Advisory': Shield,
+  'Co-Chair': Users,
+  'General Secretary': User,
+};
 
 interface CoreUnitsCarouselProps {
   units: CoreUnit[];
   config: Record<string, string>;
   getLeadName: (leadId: string) => string | null;
+  profiles?: Profile[];
 }
 
-const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, getLeadName }) => {
+const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, getLeadName, profiles = [] }) => {
+  // Build dynamic CORE_TEAM from profiles (syncs with BoardMembersPage)
+  const CORE_TEAM = useMemo(() => {
+    if (!profiles || profiles.length === 0) return [];
+    
+    const boardProfiles = profiles
+      .filter(p => p.role === Role.BOARD)
+      .sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+    
+    const members: CoreTeamMember[] = boardProfiles.map(p => ({
+      id: p.id,
+      name: p.name,
+      position: p.position,
+      photo: p.photo,
+      icon: positionIconMap[p.position] || User,
+      role: p.role,
+      tenure: p.tenure,
+      bio: p.bio
+    }));
+    
+    return members;
+  }, [profiles]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -124,11 +112,19 @@ const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, ge
       }, 5000);
       return () => clearInterval(timer);
     }
-  }, [currentIndex, isPaused]);
+  }, [currentIndex, isPaused, CORE_TEAM.length]);
 
   // Current core team member
   const currentMember = CORE_TEAM[currentIndex];
-  const MemberIcon = currentMember.icon;
+  const MemberIcon = currentMember?.icon;
+
+  // Resolve photo from profiles for consistency with BoardMembersPage
+  const resolvedProfile = profiles.find(p => {
+    if (!p) return false;
+    return p.id === currentMember?.id;
+  });
+  
+  const displayPhoto = resolvedProfile?.photo || currentMember?.photo;
 
   return (
     <section
@@ -137,6 +133,15 @@ const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, ge
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {/* Return empty if no profiles loaded yet */}
+      {CORE_TEAM.length === 0 && (
+        <div className="container mx-auto px-6 max-w-7xl py-32 text-center text-slate-500">
+          <p className="text-lg font-bold uppercase tracking-widest">Loading Core Team...</p>
+        </div>
+      )}
+
+      {CORE_TEAM.length > 0 && (
+        <>
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -231,7 +236,7 @@ const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, ge
                     transition={{ duration: 0.3 }}
                   >
                     <img
-                      src={currentMember.photo}
+                      src={displayPhoto}
                       className="absolute inset-0 w-full h-full object-cover grayscale brightness-[0.5] group-hover:scale-110 group-hover:brightness-[0.7] group-hover:grayscale-0 transition-all duration-1000"
                       alt={currentMember.name}
                     />
@@ -373,6 +378,8 @@ const CoreUnitsCarousel: React.FC<CoreUnitsCarouselProps> = ({ units, config, ge
           </motion.div>
         </div>
       </div>
+        </>
+      )}
     </section>
   );
 };
