@@ -12,6 +12,7 @@ import { Profile } from '../types';
 import HallOfFamePage from './HallOfFamePage';
 import { Event, Achievement, EventStatus } from '../types';
 import CoreUnitsCarousel from './CoreUnitsCarousel';
+import Footer from './Footer';
 
 const DEPARTMENTS = [
   {
@@ -265,7 +266,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, hallOfFame, config, p
       </section>
 
       {/* Core Units Carousel */}
-      <CoreUnitsCarousel units={dynamicCoreUnits} config={config} getLeadName={getLeadName} />
+      <CoreUnitsCarousel units={dynamicCoreUnits} config={config} getLeadName={getLeadName} profiles={profiles} />
 
       {/* Hall of Fame Featured */}
       <section className="py-24 relative overflow-hidden bg-gradient-to-br from-yellow-950/10 via-slate-900/20 to-amber-950/10 border-y border-yellow-500/10">
@@ -378,6 +379,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, hallOfFame, config, p
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <Footer config={config} />
     </div>
   );
 };
